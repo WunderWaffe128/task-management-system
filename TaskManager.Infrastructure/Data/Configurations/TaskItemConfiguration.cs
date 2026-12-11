@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManager.Core.Entities;
@@ -23,28 +24,38 @@ namespace TaskManager.Infrastructure.Data.Configurations
                    .HasMaxLength(50)
                    .HasDefaultValue("Medium");
             builder.Property(t => t.Deadline)
-                .IsRequired()
-                .HasColumnType("datetime");
+                   .IsRequired()
+                   .HasColumnType("datetime");
+            builder.Property(t => t.EstimatedHours)
+                   .HasPrecision(10, 2);
+            builder.Property(t => t.ActualHours)
+                   .HasPrecision(10, 2);
             builder.HasMany(t => t.SubTasks)
                    .WithOne(s => s.Task)
-                   .HasForeignKey(t => t.TaskId)
+                   .HasForeignKey(s => s.TaskId)
                    .OnDelete(DeleteBehavior.Cascade);
             builder.HasMany(t => t.Comments)
                    .WithOne(c => c.Task)
-                   .HasForeignKey(t => t.TaskId)
+                   .HasForeignKey(c => c.TaskId)
                    .OnDelete(DeleteBehavior.Cascade);
             builder.HasMany(t => t.TaskHistories)
                    .WithOne(th => th.Task)
-                   .HasForeignKey(t => t.TaskId)
+                   .HasForeignKey(th => th.TaskId)
                    .OnDelete(DeleteBehavior.Cascade);
             builder.ToTable("Tasks", table =>
             {
                 table.HasCheckConstraint(
-                "CK_Task_Status",
-                   "[Status] IN ('To Do','In Progress','Done')");
+                    "CK_Task_Status",
+                    "[Status] IN ('To Do','In Progress','Done')");
                 table.HasCheckConstraint(
                     "CK_TASK_PRIORITY",
                     "[Priority] IN ('Low','Medium','High','Critical')");
+                table.HasCheckConstraint(
+                    "CK_Task_EstimatedHours",
+                    "[EstimatedHours] IS NULL OR [EstimatedHours] >= 0");
+                table.HasCheckConstraint(
+                    "CK_Task_ActualHours",
+                    "[ActualHours] IS NULL OR [ActualHours] >= 0");
             });
         }
     }

@@ -15,7 +15,10 @@ namespace TaskManager.Core.Entities
         public int OwnerId { get; set; }
         public User Owner { get; set; } = null!;
         public DateTime CreatedDate { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? Deadline { get; set; }
+        public string Color { get; set; } = "#6366f1";
         public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>();
-
+        public ICollection<ProjectMember> Members { get; set; } = new List<ProjectMember>();
     }
 }

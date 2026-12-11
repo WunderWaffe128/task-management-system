@@ -23,6 +23,19 @@ namespace TaskManager.Infrastructure.Data.Configurations
                    .WithOne(p => p.Organization)
                    .HasForeignKey(p => p.OrganizationId)
                    .OnDelete(DeleteBehavior.NoAction);
+            builder.HasOne(o => o.Owner)
+                   .WithMany()
+                   .HasForeignKey(o => o.OwnerId)
+                   .OnDelete(DeleteBehavior.NoAction);
+            builder.Property(o => o.NormalizedName)
+                   .IsRequired()
+                   .HasMaxLength(100);
+            builder.Property(o => o.LogoPath).HasMaxLength(500);
+            builder.HasIndex(o => o.NormalizedName)
+                   .IsUnique();
+            builder.HasIndex(o => o.OwnerId)
+                   .IsUnique()
+                   .HasFilter("[OwnerId] IS NOT NULL");
         }
     }
 }

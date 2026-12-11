@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManager.Core.Entities;
@@ -12,10 +13,6 @@ namespace TaskManager.Infrastructure.Data.Configurations
             builder.Property(p => p.Title)
                    .IsRequired()
                    .HasMaxLength(150);
-            builder.HasMany(p => p.Tasks)
-                   .WithOne(t => t.Project)
-                   .HasForeignKey(p => p.ProjectId)
-                   .OnDelete(DeleteBehavior.Cascade);
             builder.Property(p => p.Description)
                    .IsRequired();
             builder.Property(p => p.Status)
@@ -25,14 +22,24 @@ namespace TaskManager.Infrastructure.Data.Configurations
             builder.Property(p => p.CreatedDate)
                    .HasColumnType("datetime")
                    .HasDefaultValueSql("GETDATE()");
+            builder.Property(p => p.StartDate).HasColumnType("datetime2");
+            builder.Property(p => p.Deadline).HasColumnType("datetime2");
+            builder.Property(p => p.Color)
+                   .IsRequired()
+                   .HasMaxLength(20)
+                   .HasDefaultValue("#6366f1");
+            builder.Property(p => p.OrganizationId)
+                   .IsRequired();
+            builder.HasMany(p => p.Tasks)
+                   .WithOne(t => t.Project)
+                   .HasForeignKey(t => t.ProjectId)
+                   .OnDelete(DeleteBehavior.Cascade);
             builder.ToTable("Project", table =>
             {
                 table.HasCheckConstraint(
                     "CK_Project_Status",
                     "[Status] IN ('Planning','Active','On Hold','Completed','Cancelled')");
             });
-            builder.Property(p => p.OrganizationId)
-                   .IsRequired();
         }
     }
 }

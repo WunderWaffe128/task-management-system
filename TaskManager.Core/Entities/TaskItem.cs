@@ -21,6 +21,7 @@ namespace TaskManager.Core.Entities
         public ICollection<SubTask> SubTasks { get; set; } = new List<SubTask>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
         public ICollection<TaskHistory> TaskHistories { get; set; } = new List<TaskHistory>();
-
+        public decimal? EstimatedHours { get; set; }
+        public decimal? ActualHours { get; set; }
     }
 }

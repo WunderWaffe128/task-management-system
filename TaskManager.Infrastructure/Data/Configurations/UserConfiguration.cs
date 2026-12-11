@@ -22,6 +22,9 @@ namespace TaskManager.Infrastructure.Data.Configurations
                    .HasMaxLength(256);
             builder.Property(u => u.Skills)
                    .HasMaxLength(500);
+            builder.Property(u => u.AvatarPath).HasMaxLength(500);
+            builder.Property(u => u.DeadlineNotificationsEnabled).IsRequired().HasDefaultValue(true);
+            builder.Property(u => u.DeadlineReminderHours).IsRequired().HasDefaultValue(24);
             builder.HasMany(u => u.AssignedTasks)
                    .WithOne(t => t.Assignee)
                    .HasForeignKey(u => u.AssigneeId)

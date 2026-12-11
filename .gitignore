@@ -33,6 +33,7 @@ Thumbs.db
 *.tsbuildinfo
 .nuget/
 .pnpm-store/
-/TaskManager.Api/Controllers/OrganizationsController.cs
+.run/
 # Local development secrets
 secrets.json
+TaskManager.Api/wwwroot/uploads/

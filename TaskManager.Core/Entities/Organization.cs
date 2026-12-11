@@ -11,6 +11,11 @@ namespace TaskManager.Core.Entities
         public DateTime? CreateDate { get; set; }
         public ICollection<User> Users { get; set; } = new List<User>();
         public ICollection<Project> Projects { get; set; } = new List<Project>();
+        public int? OwnerId { get; set; }
+        public User? Owner { get; set; }
+        public string NormalizedName { get; set; } = string.Empty;
+        public string? LogoPath { get; set; }
+        public ICollection<OrganizationApplication> OrganizationApplications { get; set; } = new List<OrganizationApplication>();
 
     }
 }

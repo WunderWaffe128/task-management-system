@@ -18,14 +18,20 @@ namespace TaskManager.Core.Entities
         public int? OrganizationId { get; set; }
         public Organization? Organization { get; set; }
         public string? Skills { get; set; }
+        public string? AvatarPath { get; set; }
+        public bool DeadlineNotificationsEnabled { get; set; } = true;
+        public int DeadlineReminderHours { get; set; } = 24;
         public ICollection<Project> OwnedProjects { get; set; } = new List<Project>();
         public ICollection<TaskItem> AssignedTasks { get; set; } = new List<TaskItem>();
         public ICollection<TaskItem> CreatedTasks { get; set; } = new List<TaskItem>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
-        public ICollection<TaskHistory> TaskHistories { get; set; } = new List<TaskHistory>();                                                                                    //ti lox
+        public ICollection<TaskHistory> TaskHistories { get; set; } = new List<TaskHistory>();
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; } = true;
-
+        public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
+        public ICollection<OrganizationApplication> OrganizationApplications { get; set; } = new List<OrganizationApplication>();
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+        public ICollection<PasswordResetCode> PasswordResetCodes { get; set; } = new List<PasswordResetCode>();
 
     }
 }
