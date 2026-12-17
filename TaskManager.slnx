@@ -7,6 +7,12 @@
   <Folder Name="/docs/">
     <File Path="docs/project-vision.md" />
   </Folder>
+  <Folder Name="/scripts/">
+    <File Path="scripts/Start-TaskManager.cmd" />
+    <File Path="scripts/Start-TaskManager.ps1" />
+    <File Path="scripts/Stop-TaskManager.cmd" />
+    <File Path="scripts/Stop-TaskManager.ps1" />
+  </Folder>
   <Folder Name="/TaskManager.Client/">
     <File Path="TaskManager.Client/package.json" />
     <File Path="TaskManager.Client/pnpm-lock.yaml" />

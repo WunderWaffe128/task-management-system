@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$projectRoot = $PSScriptRoot
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $stateFile = Join-Path $projectRoot '.run\processes.json'
 
 if (-not (Test-Path -LiteralPath $stateFile)) {

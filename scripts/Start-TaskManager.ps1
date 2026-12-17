@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = $PSScriptRoot
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $runDirectory = Join-Path $projectRoot '.run'
 $stateFile = Join-Path $runDirectory 'processes.json'
 $apiUrl = 'http://localhost:5218'
@@ -141,7 +141,7 @@ try {
     Write-Host ''
     Write-Host "TaskManager is open: $clientUrl" -ForegroundColor Green
     Write-Host 'You can close this window. The site will keep running in the background.'
-    Write-Host 'Use Stop-TaskManager.cmd to stop it.'
+    Write-Host 'Use scripts\Stop-TaskManager.cmd to stop it.'
 }
 catch {
     Stop-NewProcess -Process $apiProcess

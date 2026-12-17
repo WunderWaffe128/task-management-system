@@ -1,36 +1,45 @@
-# TaskManager
+<p align="center">
+  <img src="TaskManager.Client/public/brand/taskmanager-favicon.svg" width="72" height="72" alt="Логотип TaskManager">
+</p>
 
-TaskManager — веб-приложение для работы над проектами в команде. Руководитель назначает исполнителей и сроки, а участники обновляют статусы задач на Kanban-доске.
+<h1 align="center">TaskManager</h1>
+
+<p align="center">Проекты, задачи и дедлайны команды на одной доске</p>
+<p align="center"><code>.NET 10</code> · <code>SQL Server</code> · <code>React</code> · <code>TypeScript</code></p>
+
+<p align="center">
+  <a href="#возможности">Возможности</a> ·
+  <a href="#запуск">Запуск</a> ·
+  <a href="#структура">Структура</a> ·
+  <a href="#этапы-разработки">Этапы разработки</a>
+</p>
 
 ## Возможности
 
-- Регистрация с указанием должности и навыков. После входа можно создать организацию или подать заявку в существующую.
-- Управление участниками и ролями, проектами, задачами и подзадачами.
-- Kanban-доска с перетаскиванием карточек и подсветкой просроченных задач.
-- Уведомления о дедлайнах, настройки профиля и оформления.
-- Подсказки Groq в формах проекта и задачи. Предложенные поля можно отредактировать перед сохранением.
-
-## Структура проекта
-
-| Проект | Назначение |
+| Раздел | Что можно делать |
 | --- | --- |
-| `TaskManager.Core` | Сущности и связи предметной области |
-| `TaskManager.Infrastructure` | EF Core, SQL Server, конфигурации и миграции |
-| `TaskManager.Api` | ASP.NET Core Web API, DTO, JWT и серверные сервисы |
-| `TaskManager.Client` | React, TypeScript и Vite |
+| **Команда** | Создавать организации, подавать и рассматривать заявки на вступление, назначать роли. |
+| **Проекты и задачи** | Назначать исполнителей, ставить сроки и приоритеты, разбивать работу на подзадачи. |
+| **Kanban-доска** | Перетаскивать карточки между колонками, видеть просроченные задачи и получать уведомления о дедлайнах. |
+| **Подсказки Groq** | Заполнять черновик проекта или задачи по описанию и проверять предложенные поля перед сохранением. |
+| **Профиль и оформление** | Загружать аватар, выбирать тему, цвет интерфейса и размер шрифта. |
 
-Первые три этапа разработки сохранены в тегах [01 — C# и Domain](https://github.com/WunderWaffe128/task-management-system/tree/stage-01-domain), [02 — EF Core и SQL Server](https://github.com/WunderWaffe128/task-management-system/tree/stage-02-ef-core) и [03 — ASP.NET Core Web API](https://github.com/WunderWaffe128/task-management-system/tree/stage-03-web-api).
+## Запуск
 
-## Локальный запуск
+### 1. Установите зависимости
 
-Понадобятся .NET SDK 10 или новее с ASP.NET Core Runtime 10, SQL Server или SQL Server LocalDB, Node.js 24 LTS и pnpm 11.25.0. Для запуска из Visual Studio нужна версия с поддержкой .NET 10.
-
-Выполните из корня репозитория в PowerShell 7. Пример использует LocalDB под Windows.
+Понадобятся .NET SDK 10 или новее с ASP.NET Core Runtime 10, SQL Server или LocalDB, Node.js 24 LTS и PowerShell 7. Выполните команды из корня репозитория.
 
 ```powershell
 npm install -g pnpm@11.25.0
 dotnet tool install --global dotnet-ef --version 10.0.15
+```
 
+### 2. Настройте API и базу
+
+Пример создаёт новую базу `TaskManagerFullDb` в LocalDB. Для отдельного экземпляра SQL Server замените строку подключения.
+
+```powershell
 $jwtKey = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 dotnet user-secrets set "Jwt:SigningKey" $jwtKey --project TaskManager.Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=TaskManagerFullDb;Trusted_Connection=True;TrustServerCertificate=True" --project TaskManager.Api
@@ -38,36 +47,72 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\
 dotnet ef database update --project TaskManager.Infrastructure --startup-project TaskManager.Api -- --environment Development
 ```
 
-Для первого запуска полной версии используйте новую базу `TaskManagerFullDb`. У снимка третьего этапа была отдельная объединённая миграция. Если SQL Server запущен отдельно, укажите его адрес в строке подключения.
+У версии из тега `stage-03-web-api` отдельная объединённая миграция. Для полной версии используйте новую базу.
 
-На Windows запустите `Start-TaskManager.cmd`. Скрипт установит зависимости клиента, запустит API и Vite и откроет сайт. Для остановки используйте `Stop-TaskManager.cmd`.
+### 3. Откройте приложение
 
-Для запуска из Visual Studio сначала выполните `pnpm --dir TaskManager.Client install --frozen-lockfile`. Затем откройте `TaskManager.slnx`, выберите профиль `http` проекта `TaskManager.Api` и нажмите F5. SPA Proxy запустит клиент.
+В Windows запустите [Start-TaskManager.cmd](scripts/Start-TaskManager.cmd). Он установит зависимости клиента, запустит API и Vite и откроет сайт. Для остановки используйте [Stop-TaskManager.cmd](scripts/Stop-TaskManager.cmd).
 
-Для ручного запуска выполните команды в разных терминалах.
+| Адрес | Назначение |
+| --- | --- |
+| [localhost:5173](http://localhost:5173) | Веб-приложение |
+| [localhost:5218/openapi/v1.json](http://localhost:5218/openapi/v1.json) | Схема API в режиме Development |
+
+<details>
+<summary>Запуск из Visual Studio</summary>
+
+Выполните `pnpm --dir TaskManager.Client install --frozen-lockfile`. Откройте `TaskManager.slnx` в Visual Studio с поддержкой .NET 10, выберите профиль `http` проекта `TaskManager.Api` и нажмите F5. Клиент запустится через SPA Proxy.
+
+</details>
+
+<details>
+<summary>Запуск вручную</summary>
+
+В первом терминале запустите API.
 
 ```powershell
 dotnet run --project TaskManager.Api --launch-profile http
 ```
+
+Во втором терминале запустите клиент.
 
 ```powershell
 pnpm --dir TaskManager.Client install --frozen-lockfile
 pnpm --dir TaskManager.Client dev
 ```
 
-Сайт открывается на [localhost:5173](http://localhost:5173). API слушает порт 5218, а схема OpenAPI доступна по адресу [localhost:5218/openapi/v1.json](http://localhost:5218/openapi/v1.json).
+</details>
 
-## Groq
+### Подключение Groq
 
-Локальные настройки хранятся в .NET User Secrets. Для Groq задайте ключ на стороне API.
+Для подсказок в формах сохраните ключ Groq в локальных .NET User Secrets и перезапустите API.
 
 ```powershell
 dotnet user-secrets set "Groq:ApiKey" "<ключ Groq>" --project TaskManager.Api
 ```
 
-## Проверка сборки
+## Структура
+
+| Путь | Содержимое |
+| --- | --- |
+| [TaskManager.Api](TaskManager.Api) | REST-контроллеры, DTO, JWT и серверные сервисы |
+| [TaskManager.Client](TaskManager.Client) | Интерфейс на React и TypeScript, сборка Vite |
+| [TaskManager.Core](TaskManager.Core) | Сущности и связи предметной области |
+| [TaskManager.Infrastructure](TaskManager.Infrastructure) | EF Core, конфигурации SQL Server и миграции |
+| [scripts](scripts) | Команды запуска и остановки для Windows |
+| [docs](docs) | Описание проекта |
+| [TaskManager.slnx](TaskManager.slnx) | Решение Visual Studio |
+
+Для проверки сборки выполните команды из корня репозитория.
 
 ```powershell
 dotnet build TaskManager.slnx
+pnpm --dir TaskManager.Client install --frozen-lockfile
 pnpm --dir TaskManager.Client build
 ```
+
+## Этапы разработки
+
+1. [C# и Domain](https://github.com/WunderWaffe128/task-management-system/tree/stage-01-domain) — сущности, свойства и связи.
+2. [EF Core и SQL Server](https://github.com/WunderWaffe128/task-management-system/tree/stage-02-ef-core) — контекст, Fluent API и миграции.
+3. [ASP.NET Core Web API](https://github.com/WunderWaffe128/task-management-system/tree/stage-03-web-api) — контроллеры, DTO, CRUD и JWT.
