@@ -9,7 +9,6 @@ TaskManager — веб-приложение для работы над прое�
 - Kanban-доска с перетаскиванием карточек и подсветкой просроченных задач.
 - Уведомления о дедлайнах, настройки профиля и оформления.
 - Подсказки Groq в формах проекта и задачи. Предложенные поля можно отредактировать перед сохранением.
-- Письма о назначении задач и восстановление пароля по одноразовому коду при настроенной почте.
 
 ## Структура проекта
 
@@ -58,25 +57,13 @@ pnpm --dir TaskManager.Client dev
 
 Сайт открывается на [localhost:5173](http://localhost:5173). API слушает порт 5218, а схема OpenAPI доступна по адресу [localhost:5218/openapi/v1.json](http://localhost:5218/openapi/v1.json).
 
-## Groq и почта
+## Groq
 
 Локальные настройки хранятся в .NET User Secrets. Для Groq задайте ключ на стороне API.
 
 ```powershell
 dotnet user-secrets set "Groq:ApiKey" "<ключ Groq>" --project TaskManager.Api
 ```
-
-Для отправки писем настройте SMTP через `Email:Host`, `Email:Username`, `Email:Password` и `Email:FromEmail`. Для Gmail укажите `smtp.gmail.com` и адрес отправителя в обоих полях с почтой. Скрипт `Configure-Gmail.cmd` сохраняет пароль приложения. Для Brevo используйте `Configure-Brevo.cmd` и подтверждённый адрес отправителя.
-
-После настройки почты включите восстановление пароля.
-
-```powershell
-$resetPepper = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-dotnet user-secrets set "PasswordReset:Pepper" $resetPepper --project TaskManager.Api
-dotnet user-secrets set "PasswordReset:Enabled" "true" --project TaskManager.Api
-```
-
-Перезапустите API после изменения настроек. Код восстановления действует десять минут.
 
 ## Проверка сборки
 
