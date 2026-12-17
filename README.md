@@ -9,10 +9,12 @@
 
 <p align="center">
   <a href="#возможности">Возможности</a> ·
+  <a href="#этапы-разработки">Этапы разработки</a> ·
   <a href="#запуск">Запуск</a> ·
-  <a href="#структура">Структура</a> ·
-  <a href="#этапы-разработки">Этапы разработки</a>
+  <a href="#структура">Структура</a>
 </p>
+
+![Kanban-доска TaskManager с шестью задачами демонстрационного проекта](docs/screenshots/kanban.jpg)
 
 ## Возможности
 
@@ -23,6 +25,52 @@
 | **Kanban-доска** | Перетаскивать карточки между колонками, видеть просроченные задачи и получать уведомления о дедлайнах. |
 | **Подсказки Groq** | Заполнять черновик проекта или задачи по описанию и проверять предложенные поля перед сохранением. |
 | **Профиль и оформление** | Загружать аватар, выбирать тему, цвет интерфейса и размер шрифта. |
+
+## Этапы разработки
+
+### 01 — C# и Domain
+
+Доменная модель описывает предметную область на C#. `Organization` объединяет участников и проекты, `Project` содержит задачи, а `TaskItem` — подзадачи. В основе модели лежат классы, свойства и коллекции связанных сущностей.
+
+[Тег этапа 01](https://github.com/WunderWaffe128/task-management-system/tree/stage-01-domain) · [Сущности в текущей версии](TaskManager.Core/Entities)
+
+### 02 — EF Core и SQL Server
+
+`TaskManagerDbContext` и наборы `DbSet` связывают доменную модель с SQL Server. Fluent API задаёт таблицы, ключи, связи и индексы. Миграции создают и обновляют схему базы данных.
+
+[Тег этапа 02](https://github.com/WunderWaffe128/task-management-system/tree/stage-02-ef-core) · [Конфигурации и миграции](TaskManager.Infrastructure/Data)
+
+### 03 — ASP.NET Core Web API
+
+REST-контроллеры принимают DTO и используют серверные сервисы. После входа клиент получает JWT для обращения к защищённым маршрутам. API проверяет роли и принадлежность к организации при создании, просмотре, изменении и удалении проектов, задач и подзадач. Через API также обрабатываются заявки на вступление и изменения в составе команды.
+
+[Тег этапа 03](https://github.com/WunderWaffe128/task-management-system/tree/stage-03-web-api) · [Контроллеры](TaskManager.Api/Controllers)
+
+### 04 — React, TypeScript и Kanban
+
+Интерфейс работает на React и TypeScript со сборкой Vite. После входа пользователь выбирает проект, видит карточки в колонках «Нужно сделать», «В работе» и «Готово» и может менять статус перетаскиванием. На карточках видны приоритет, срок, исполнитель и прогресс подзадач. Просроченные задачи подсвечиваются.
+
+В интерфейсе также есть экраны регистрации и команды, настройки профиля и оформления.
+
+[Код клиента](TaskManager.Client)
+
+<details>
+<summary>Экран входа</summary>
+
+![Экран входа TaskManager](docs/screenshots/login.jpg)
+
+</details>
+
+### 05 — Интеграция Groq
+
+В формах создания проекта и задачи есть блок «Заполнить с Groq». Пользователь вводит тему, сервер запрашивает черновик у Groq, а клиент подставляет результат в поля формы. Перед сохранением поля можно изменить.
+
+- **Для проекта** предлагаются название, описание и даты.
+- **Для задачи** предлагаются описание, срок, приоритет, оценка времени, подзадачи и исполнитель из участников организации. При подборе учитываются навыки и число открытых задач.
+
+[Контроллер подсказок](TaskManager.Api/Controllers/AiController.cs) · [Сервис Groq](TaskManager.Api/Services/GroqService.cs)
+
+![Форма новой задачи с введённой темой для Groq](docs/screenshots/groq-task.jpg)
 
 ## Запуск
 
@@ -110,9 +158,3 @@ dotnet build TaskManager.slnx
 pnpm --dir TaskManager.Client install --frozen-lockfile
 pnpm --dir TaskManager.Client build
 ```
-
-## Этапы разработки
-
-1. [C# и Domain](https://github.com/WunderWaffe128/task-management-system/tree/stage-01-domain) — сущности, свойства и связи.
-2. [EF Core и SQL Server](https://github.com/WunderWaffe128/task-management-system/tree/stage-02-ef-core) — контекст, Fluent API и миграции.
-3. [ASP.NET Core Web API](https://github.com/WunderWaffe128/task-management-system/tree/stage-03-web-api) — контроллеры, DTO, CRUD и JWT.
