@@ -8,11 +8,8 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<TaskManagerDbContext>(options =>
@@ -28,6 +25,8 @@ builder.Services.AddHttpClient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSingleton<ImageStorage>();
 builder.Services.AddSingleton<DeadlineClock>();
 builder.Services.AddHostedService<DeadlineNotificationWorker>();
+builder.Services.Configure<GroqOptions>(builder.Configuration.GetSection("Groq"));
+builder.Services.AddHttpClient<IGroqService, GroqService>();
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options => options.AddPolicy("client", policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:5173"])
@@ -51,7 +50,9 @@ var issuer = jwtSection["Issuer"]
 var audience = jwtSection["Audience"]
     ?? throw new InvalidOperationException("JWT Audience не настроен.");
 var signingKey = jwtSection["SigningKey"]
-    ?? throw new InvalidOperationException("JWT SigningKey не настроен");
+    ?? string.Empty;
+if (string.IsNullOrWhiteSpace(signingKey))
+    throw new InvalidOperationException("Задайте Jwt:SigningKey в настройках API.");
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -75,7 +76,6 @@ builder.Services
     });
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

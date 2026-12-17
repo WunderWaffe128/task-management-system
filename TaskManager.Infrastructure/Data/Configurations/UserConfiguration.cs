@@ -23,6 +23,8 @@ namespace TaskManager.Infrastructure.Data.Configurations
             builder.Property(u => u.Skills)
                    .HasMaxLength(500);
             builder.Property(u => u.AvatarPath).HasMaxLength(500);
+            builder.Property(u => u.AiModel).IsRequired().HasMaxLength(100).HasDefaultValue("openai/gpt-oss-20b");
+            builder.Property(u => u.AiStyle).IsRequired().HasMaxLength(30).HasDefaultValue("Balanced");
             builder.Property(u => u.DeadlineNotificationsEnabled).IsRequired().HasDefaultValue(true);
             builder.Property(u => u.DeadlineReminderHours).IsRequired().HasDefaultValue(24);
             builder.HasMany(u => u.AssignedTasks)

@@ -518,6 +518,20 @@ namespace TaskManager.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiModel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("openai/gpt-oss-20b");
+
+                    b.Property<string>("AiStyle")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Balanced");
+
                     b.Property<string>("AvatarPath")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

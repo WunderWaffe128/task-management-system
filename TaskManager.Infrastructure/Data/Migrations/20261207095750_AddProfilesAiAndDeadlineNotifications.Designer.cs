@@ -12,8 +12,8 @@ using TaskManager.Infrastructure.Data.Context;
 namespace TaskManager.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(TaskManagerDbContext))]
-    [Migration("20261211195604_BackendStages01To03")]
-    partial class BackendStages01To03
+    [Migration("20261207095750_AddProfilesAiAndDeadlineNotifications")]
+    partial class AddProfilesAiAndDeadlineNotifications
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -520,6 +520,20 @@ namespace TaskManager.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AiModel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("openai/gpt-oss-20b");
+
+                    b.Property<string>("AiStyle")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Balanced");
 
                     b.Property<string>("AvatarPath")
                         .HasMaxLength(500)

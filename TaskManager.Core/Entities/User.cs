@@ -19,6 +19,8 @@ namespace TaskManager.Core.Entities
         public Organization? Organization { get; set; }
         public string? Skills { get; set; }
         public string? AvatarPath { get; set; }
+        public string AiModel { get; set; } = "openai/gpt-oss-20b";
+        public string AiStyle { get; set; } = "Balanced";
         public bool DeadlineNotificationsEnabled { get; set; } = true;
         public int DeadlineReminderHours { get; set; } = 24;
         public ICollection<Project> OwnedProjects { get; set; } = new List<Project>();

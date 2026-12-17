@@ -22,7 +22,6 @@ namespace TaskManager.Api.Controllers
         private readonly ILogger<AuthController> _logger;
         private readonly EmailNormalizer _emailNormalizer;
         private readonly IConfiguration _configuration;
-        private readonly DeadlineClock _deadlineClock;
 
         public AuthController(
             TaskManagerDbContext context,
@@ -32,7 +31,6 @@ namespace TaskManager.Api.Controllers
             IEmailSender emailSender,
             EmailNormalizer emailNormalizer,
             IConfiguration configuration,
-            DeadlineClock deadlineClock,
             ILogger<AuthController> logger)
         {
             _context = context;
@@ -42,7 +40,6 @@ namespace TaskManager.Api.Controllers
             _emailSender = emailSender;
             _emailNormalizer = emailNormalizer;
             _configuration = configuration;
-            _deadlineClock = deadlineClock;
             _logger = logger;
         }
         [HttpPost("register")]
@@ -125,7 +122,7 @@ namespace TaskManager.Api.Controllers
             return Ok(new
             {
                 Token = token,
-                User = new { user.Id, user.FullName, user.Email, user.OrganizationId, Role = user.Role.Name, Position = user.Position == null ? null : user.Position.Title, user.Skills, AvatarUrl = user.AvatarPath, OrganizationName = user.Organization?.Name, IsOrganizationOwner = user.Organization?.OwnerId == user.Id, user.DeadlineNotificationsEnabled, user.DeadlineReminderHours }
+                User = new { user.Id, user.FullName, user.Email, user.OrganizationId, Role = user.Role.Name, Position = user.Position == null ? null : user.Position.Title, user.Skills, AvatarUrl = user.AvatarPath, OrganizationName = user.Organization?.Name, IsOrganizationOwner = user.Organization?.OwnerId == user.Id, user.AiModel, user.AiStyle, user.DeadlineNotificationsEnabled, user.DeadlineReminderHours }
             });
         }
 
@@ -133,15 +130,9 @@ namespace TaskManager.Api.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
         {
-            if (!_configuration.GetValue("PasswordReset:Enabled", false))
+            if (!PasswordResetIsAvailable())
             {
                 return StatusCode(503, new { message = "Восстановление пароля временно недоступно." });
-            }
-            var useDailyCode = string.Equals(_configuration["PasswordReset:Mode"], "DailyCode", StringComparison.OrdinalIgnoreCase);
-            if (!useDailyCode && !_emailSender.IsConfigured)
-            {
-                _logger.LogWarning("Запрос восстановления отклонён: почтовый сервис приложения не настроен");
-                return StatusCode(503, new { message = "Сейчас не удалось отправить письмо. Попробуйте позже или обратитесь к администратору приложения." });
             }
             var email = _emailNormalizer.Normalize(dto.Email);
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email && u.IsActive);
@@ -162,36 +153,24 @@ namespace TaskManager.Api.Controllers
             foreach (var activeCode in activeCodes)
                 activeCode.UsedAt = now;
 
-            var code = useDailyCode
-                ? _deadlineClock.Today.ToString("ddMMyy", System.Globalization.CultureInfo.InvariantCulture)
-                : _passwordResetService.CreateCode();
+            var code = _passwordResetService.CreateCode();
             _context.PasswordResetCodes.Add(new PasswordResetCode
             {
                 UserId = user.Id,
                 CodeHash = _passwordResetService.HashCode(_emailNormalizer.Normalize(user.Email), code),
                 CreatedAt = now,
-                ExpiresAt = useDailyCode
-                    ? _deadlineClock.DueAtUtc(_deadlineClock.Today.ToDateTime(TimeOnly.MinValue))
-                    : now.AddMinutes(10)
+                ExpiresAt = now.AddMinutes(10)
             });
             await _context.SaveChangesAsync();
 
-            if (!useDailyCode)
+            try
             {
-                try
-                {
-                    await _emailSender.SendPasswordResetCodeAsync(user.Email, user.FullName, code);
-                }
-                catch (InvalidOperationException ex)
-                {
-                    _logger.LogWarning(ex, "Почтовый сервис не настроен для восстановления пароля");
-                    return StatusCode(503, new { message = "Сейчас не удалось отправить письмо. Попробуйте позже или обратитесь к администратору приложения." });
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Не удалось отправить код восстановления пользователю {UserId}", user.Id);
-                    return StatusCode(503, new { message = "Сейчас не удалось отправить письмо. Попробуйте позже или обратитесь к администратору приложения." });
-                }
+                await _emailSender.SendPasswordResetCodeAsync(user.Email, user.FullName, code);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Не удалось отправить код восстановления пользователю {UserId}", user.Id);
+                return StatusCode(503, new { message = "Сейчас не удалось отправить письмо. Попробуйте позже или обратитесь к администратору приложения." });
             }
 
             return Ok(new { message = "Если адрес зарегистрирован, код отправлен на почту." });
@@ -201,7 +180,7 @@ namespace TaskManager.Api.Controllers
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
         {
-            if (!_configuration.GetValue("PasswordReset:Enabled", false))
+            if (!PasswordResetIsAvailable())
                 return StatusCode(503, new { message = "Восстановление пароля временно недоступно." });
 
             var email = _emailNormalizer.Normalize(dto.Email);
@@ -235,6 +214,11 @@ namespace TaskManager.Api.Controllers
             await _context.SaveChangesAsync();
             return Ok(new { message = "Пароль изменён. Теперь можно войти с новым паролем." });
         }
+        private bool PasswordResetIsAvailable() =>
+            _configuration.GetValue("PasswordReset:Enabled", false)
+            && !string.IsNullOrWhiteSpace(_configuration["PasswordReset:Pepper"])
+            && _emailSender.IsConfigured;
+
         [Authorize]
         [HttpGet("me")]
         public async Task<IActionResult> GetMe()
@@ -244,7 +228,7 @@ namespace TaskManager.Api.Controllers
             var user = await _context.Users.Include(x => x.Role).Include(x => x.Position).Include(x => x.Organization).FirstOrDefaultAsync(x => x.Id == userId);
             return user == null
                 ? Unauthorized()
-                : Ok(new { user.Id, user.FullName, user.Email, user.OrganizationId, Role = user.Role.Name, Position = user.Position == null ? null : user.Position.Title, user.Skills, AvatarUrl = user.AvatarPath, OrganizationName = user.Organization?.Name, IsOrganizationOwner = user.Organization?.OwnerId == user.Id, user.DeadlineNotificationsEnabled, user.DeadlineReminderHours });
+                : Ok(new { user.Id, user.FullName, user.Email, user.OrganizationId, Role = user.Role.Name, Position = user.Position == null ? null : user.Position.Title, user.Skills, AvatarUrl = user.AvatarPath, OrganizationName = user.Organization?.Name, IsOrganizationOwner = user.Organization?.OwnerId == user.Id, user.AiModel, user.AiStyle, user.DeadlineNotificationsEnabled, user.DeadlineReminderHours });
         }
     }
 }

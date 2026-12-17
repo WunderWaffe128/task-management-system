@@ -19,6 +19,12 @@ public sealed class UpdateProfileDto
     [Required, StringLength(500, MinimumLength = 2)]
     public string Skills { get; set; } = string.Empty;
 
+    [Required, StringLength(100)]
+    public string AiModel { get; set; } = "openai/gpt-oss-20b";
+
+    [Required, StringLength(30)]
+    public string AiStyle { get; set; } = "Balanced";
+
     public bool DeadlineNotificationsEnabled { get; set; } = true;
 
     [Range(1, 168)]

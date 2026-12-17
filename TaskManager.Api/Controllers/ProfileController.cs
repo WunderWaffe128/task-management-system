@@ -11,6 +11,9 @@ namespace TaskManager.Api.Controllers;
 [ApiController, Authorize, Route("api/profile")]
 public sealed class ProfileController(TaskManagerDbContext context, EmailNormalizer emailNormalizer, ImageStorage imageStorage) : ControllerBase
 {
+    private static readonly HashSet<string> Models = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"];
+    private static readonly HashSet<string> Styles = ["Concise", "Balanced", "Detailed"];
+
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
@@ -26,6 +29,9 @@ public sealed class ProfileController(TaskManagerDbContext context, EmailNormali
         var email = emailNormalizer.Normalize(dto.Email);
         if (await context.Users.AnyAsync(x => x.Id != user.Id && x.Email == email, cancellationToken))
             return Conflict(new { message = "Этот адрес уже используется другим пользователем." });
+        if (!Models.Contains(dto.AiModel) || !Styles.Contains(dto.AiStyle))
+            return BadRequest(new { message = "Выбрана неподдерживаемая модель или стиль Groq." });
+
         user.FullName = dto.FullName.Trim();
         user.Email = email;
         user.Skills = dto.Skills.Trim();
@@ -37,6 +43,8 @@ public sealed class ProfileController(TaskManagerDbContext context, EmailNormali
             context.Positions.Add(position);
         }
         user.Position = position;
+        user.AiModel = dto.AiModel;
+        user.AiStyle = dto.AiStyle;
         user.DeadlineNotificationsEnabled = dto.DeadlineNotificationsEnabled;
         user.DeadlineReminderHours = dto.DeadlineReminderHours;
 
@@ -95,6 +103,6 @@ public sealed class ProfileController(TaskManagerDbContext context, EmailNormali
         Role = user.Role.Name, Position = user.Position?.Title, user.Skills, AvatarUrl = user.AvatarPath,
         OrganizationName = user.Organization?.Name,
         IsOrganizationOwner = user.Organization?.OwnerId == user.Id,
-        user.DeadlineNotificationsEnabled, user.DeadlineReminderHours
+        user.AiModel, user.AiStyle, user.DeadlineNotificationsEnabled, user.DeadlineReminderHours
     };
 }

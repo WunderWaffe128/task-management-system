@@ -37,3 +37,7 @@ Thumbs.db
 # Local development secrets
 secrets.json
 TaskManager.Api/wwwroot/uploads/
+*.pdf
+*.doc
+*.docx
+*.odt
